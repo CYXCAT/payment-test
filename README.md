@@ -10,7 +10,7 @@ No real charge is possible when the documented setup is used. The backend delibe
 ## Requirements
 
 - macOS with Xcode 16 or later
-- Python 3.10 or later
+- Python 3.9 or later
 - A Stripe account in **test mode**
 - Internet access the first time Xcode resolves the Stripe iOS package
 
@@ -28,6 +28,12 @@ Open `.env` and replace the placeholders with test keys from the Stripe Dashboar
 
 ```bash
 uvicorn app.main:app --reload --env-file .env
+```
+
+Or start it directly (this also loads `backend/.env`):
+
+```bash
+python app/main.py
 ```
 
 Verify it at <http://127.0.0.1:8000/health>. The iOS Simulator uses that address by default.

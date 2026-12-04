@@ -1,12 +1,15 @@
 import logging
 import os
-from typing import Any
+from typing import Any, Optional
 
 import stripe
+from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Request, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
+load_dotenv()
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("payment-demo")
@@ -68,7 +71,7 @@ async def create_payment_intent() -> PaymentIntentResponse:
             stripe.PaymentIntent.create,
             amount=DEMO_AMOUNT,
             currency=DEMO_CURRENCY,
-            payment_method_types=["card"],
+            automatic_payment_methods={"enabled": True, "allow_redirects": "never"},
             description="Payment Lab test purchase",
             metadata={"environment": "test", "source": "payment-lab-ios"},
         )
@@ -95,7 +98,7 @@ async def create_payment_intent() -> PaymentIntentResponse:
 @app.post("/api/stripe/webhook")
 async def stripe_webhook(
     request: Request,
-    stripe_signature: str | None = Header(default=None, alias="Stripe-Signature"),
+    stripe_signature: Optional[str] = Header(default=None, alias="Stripe-Signature"),
 ) -> dict[str, bool]:
     webhook_secret = os.getenv("STRIPE_WEBHOOK_SECRET", "")
     if not webhook_secret:
@@ -122,4 +125,14 @@ async def stripe_webhook(
         logger.info("Webhook %s: ignored event %s", event_id, event_type)
 
     return {"received": True}
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        app,
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "8000")),
+    )
 

@@ -17,7 +17,7 @@
       ],
       "productID" : "com.paymentlab.demo.access",
       "referenceName" : "Demo Access",
-      "type" : "NonConsumable"
+      "type" : "Consumable"
     }
   ],
   "settings" : {

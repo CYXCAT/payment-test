@@ -143,7 +143,7 @@ struct CheckoutView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text("$9.99")
+                Text("$99999999.99")
                     .font(.title3.bold())
                     .monospacedDigit()
                     .fixedSize()
